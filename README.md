@@ -54,16 +54,13 @@ Adjust these controls in **Edit search preferences**:
 | `secondsBetweenGeminiCalls` | Set the pause between Gemini batches |
 | `csvFileName` | Name the downloadable CSV |
 
-## CSV fields
-
-`rank`, `title`, `company`, `description`, `location`, `work_mode`, `stipend`, `stipend_status`, `duration`, `experience_level`, `required_skills`, `matching_skills`, `missing_skills`, `relevance_score`, `match_reasons`, `application_url`, `source_url`, `link_type`, `deadline`, `validation_status`, `status`, `filter_notes`, `evidence_notes`, and `discovered_at`.
-
 ## Validate the workflow export
-
-Requires Node.js 18 or newer.
+requires Node.js 18 or newer.
 
 ```sh
 npm run validate:workflow
 ```
 
 See [`NOTES.txt`](NOTES.txt) for data-quality and implementation details.
+
+## Thankyouu!! 💙
