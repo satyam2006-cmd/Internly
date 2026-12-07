@@ -1,8 +1,10 @@
 # Internly
 
-**A job-portal internship discovery and ranking workflow for n8n.**
+> Students lack a reliable, personalized way to discover and evaluate internships scattered across the web. This can make it harder to find relevant roles and identify which skills to build, especially for first-time applicants and students with limited placement support.
 
-Internly uses Tavily to search configured job portals and Google Gemini to extract structured internship details. It batches page content for extraction, scores the resulting listings against your preferences, and exports a ranked CSV shortlist.
+Internly automates internship discovery and screening in n8n. Tavily searches job portals, while Gemini extracts listing details and evaluates them against your preferences. The workflow ranks relevant opportunities and exports a CSV shortlist with matching and missing skills.
+
+> Spend less time searching. Let Internly find, filter, and rank opportunities for you.
 
 ![Internly workflow running in n8n](webpreview.png)
 
