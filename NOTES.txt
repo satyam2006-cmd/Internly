@@ -1,0 +1,17 @@
+INTERNLY — PROJECT NOTES
+========================
+
+Data review
+-----------
+- Search results depend on Tavily's available content and the configured job portals.
+- A result can point to a portal search page or aggregator instead of a direct application page. Review the source before applying.
+- Gemini can misread or infer listing details. Check evidence_notes and the source_url before relying on extracted fields.
+- Unknown stipend values remain in the shortlist when a minimum stipend is configured. Only known below-minimum values are filtered out.
+- Duplicate listings are removed within one workflow run. A later run can return the same listing again.
+- When no listings pass the filters, the workflow can still produce a CSV with headers only.
+
+Scope
+-----
+- Resume matching and relevance scoring are not part of this release.
+- Keep resume contents out of shared reports.
+- Use sources and retrieval methods permitted by their owners, and respect API quotas.

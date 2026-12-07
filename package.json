@@ -1,0 +1,9 @@
+{
+  "name": "internly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "n8n workflow for discovering and organizing internship listings",
+  "scripts": {
+    "validate:workflow": "node scripts/validate-workflow.mjs"
+  }
+}
