@@ -1,51 +1,67 @@
 # Internly
 
-**Discover, structure, and export internship opportunities with n8n, Tavily, and Google Gemini.**
+**A job-portal internship discovery and ranking workflow for n8n.**
 
-![Internly workflow in n8n](webpreview.png)
+Internly uses Tavily to search configured job portals and Google Gemini to extract structured internship details. It batches page content for extraction, scores the resulting listings against your preferences, and exports a ranked CSV shortlist.
 
-Internly turns a search across selected job portals into a structured internship shortlist. Tavily finds relevant pages, Gemini extracts listing details, and the workflow filters and deduplicates results before creating a CSV file.
+![Internly workflow running in n8n](webpreview.png)
 
-## Workflow
+## How it works
 
-1. Set search preferences for fields such as location, work mode, skills, stipend, and result count.
-2. Search the configured job portals with Tavily.
-3. Extract listing details with Google Gemini into a consistent schema.
-4. Apply the configured filters and remove duplicate results in the current run.
-5. Download the generated CSV from the n8n execution.
+1. **Set preferences** — choose fields of interest, locations, work modes, skills, stipend minimum, and result limits.
+2. **Build focused searches** — create several targeted queries from the selected fields.
+3. **Search job portals** — Tavily searches Internshala, Unstop, Wellfound, Cutshort, Foundit, Naukri, Hirist, Indeed, and LinkedIn.
+4. **Prepare extraction batches** — deduplicate source pages, condense relevant page text, and group pages for Gemini.
+5. **Extract with Gemini** — process each batch sequentially, with retries and a configurable pause between calls.
+6. **Validate and rank** — check listing details, remove duplicates, score candidates from 0 to 100, and return matches with near-matches when needed to meet the minimum result target.
+7. **Export CSV** — download the shortlist from the completed n8n execution.
 
-The default search allowlist includes Internshala, Wellfound, Indeed, Naukri, Foundit, Cutshort, Hirist, and Handshake. Update the **Search the web** node to change the portals.
+The score weights domain fit (35%), skills (30%), experience level (10%), work mode (10%), location (5%), and stipend (10%). Adjust these weights in **Validate filter and deduplicate** if you want a different ranking balance.
 
-## Set up in n8n
+## Requirements
 
-### Requirements
+- n8n
+- Tavily community node: `@tavily/n8n-nodes-tavily`
+- Tavily API key
+- Google Gemini API key
 
-- An n8n instance
-- The Tavily community node: `@tavily/n8n-nodes-tavily`
-- Tavily and Google Gemini API keys
-
-### Configure
+## Set up
 
 1. Import [`workflows/internly.json`](workflows/internly.json) into n8n. Install the Tavily community node if n8n requests it.
-2. Create a **Tavily API** credential (`tavilyApi`) and add it to **Search the web**.
-3. Create a **Google Gemini (PaLM) API** credential (`googlePalmApi`) and add it to **Extract listing with Gemini**.
-4. Edit **Edit search preferences** to set your search criteria and CSV filename.
-5. Run the workflow manually. In the completed execution, open **Create downloadable CSV** and download the `data` output.
+2. Create a **Tavily API** credential (`tavilyApi`) and assign it to **Search the web**.
+3. Create a **Google Gemini (PaLM) API** credential (`googlePalmApi`) and assign it to **Extract listings with Gemini**.
+4. Edit **Edit search preferences** to configure the search and extraction limits.
+5. Run the workflow manually. Open **Create downloadable CSV** in the completed execution and download the `data` output.
 
-API keys are stored in n8n credentials. The workflow does not require API keys in container environment variables or `$env` expressions. The workflow export contains credential references, not secret values; select credentials again when importing into another n8n instance.
+The workflow uses n8n credentials and does not require API keys in container environment variables or `$env` expressions. Exports contain credential references, not secret values. When importing into another n8n instance, select credentials created on that instance.
 
-## CSV output
+## Preferences
 
-The export includes:
+The default preferences target data science, AI/ML, and data analytics internships in India. They accept remote, hybrid, and on-site work; set a ₹5,000 monthly minimum; and include Power BI, Python, SQL, machine learning, and analytics skills.
 
-`title`, `company`, `description`, `location`, `work_mode`, `stipend_amount`, `stipend_currency`, `stipend_period`, `duration`, `experience_level`, `required_skills`, `application_url`, `source_url`, `deadline`, `relevance_score`, `match_reasons`, `missing_skills`, `evidence_notes`, `discovered_at`, and `status`.
+Adjust these controls in **Edit search preferences**:
 
-## Development
+| Preference | Purpose |
+| --- | --- |
+| `domains`, `locations`, `workModes` | Focus the searches and filtering |
+| `skills`, `experienceLevel` | Guide extraction and relevance scoring |
+| `minimumStipend` | Filter known stipends below this monthly amount |
+| `minResults`, `maxResults` | Set the target shortlist size and upper limit |
+| `maxPagesToExtract` | Cap source pages sent to Gemini |
+| `pagesPerGeminiCall`, `maxCharsPerPage` | Control extraction batch size and page text |
+| `secondsBetweenGeminiCalls` | Set the pause between Gemini batches |
+| `csvFileName` | Name the downloadable CSV |
 
-Validate the workflow export locally with Node.js 18 or newer:
+## CSV fields
+
+`rank`, `title`, `company`, `description`, `location`, `work_mode`, `stipend`, `stipend_status`, `duration`, `experience_level`, `required_skills`, `matching_skills`, `missing_skills`, `relevance_score`, `match_reasons`, `application_url`, `source_url`, `link_type`, `deadline`, `validation_status`, `status`, `filter_notes`, `evidence_notes`, and `discovered_at`.
+
+## Validate the workflow export
+
+Requires Node.js 18 or newer.
 
 ```sh
 npm run validate:workflow
 ```
 
-Additional project and data-quality notes are in [`NOTES.txt`](NOTES.txt).
+See [`NOTES.txt`](NOTES.txt) for data-quality and implementation details.

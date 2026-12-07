@@ -1,17 +1,27 @@
-INTERNLY — PROJECT NOTES
-========================
+INTERNLY — IMPLEMENTATION NOTES
+================================
 
-Data review
------------
-- Search results depend on Tavily's available content and the configured job portals.
-- A result can point to a portal search page or aggregator instead of a direct application page. Review the source before applying.
-- Gemini can misread or infer listing details. Check evidence_notes and the source_url before relying on extracted fields.
-- Unknown stipend values remain in the shortlist when a minimum stipend is configured. Only known below-minimum values are filtered out.
-- Duplicate listings are removed within one workflow run. A later run can return the same listing again.
-- When no listings pass the filters, the workflow can still produce a CSV with headers only.
+Ranking and selection
+---------------------
+- The relevance score is configurable in the “Validate filter and deduplicate” Code node. The default weights total 100 points.
+- The workflow returns strict matches first, then adds ranked near-matches until minResults is reached or there are no more candidates. maxResults caps the final list.
+- Unknown stipend values are not treated as zero. When a minimum is configured, known below-minimum and unpaid listings are filtered; unknown or non-INR amounts remain marked for review.
+- Missing locations and work modes remain unknown. Known conflicts with preferences can lower or exclude a candidate.
 
-Scope
------
-- Resume matching and relevance scoring are not part of this release.
-- Keep resume contents out of shared reports.
-- Use sources and retrieval methods permitted by their owners, and respect API quotas.
+Source and link review
+----------------------
+- Search results depend on Tavily coverage and the configured portal allowlist.
+- Gemini may misread source text. Listing links are used only when the URL matches the source site or is present in the page text; otherwise the CSV links to the source page and labels it for review.
+- A portal page may aggregate several roles. Check the source page and evidence_notes before applying.
+- Duplicate detection uses the canonical individual listing URL when available, plus normalized title and company. Different job titles at one company are retained as separate roles.
+- Duplicates are tracked within a workflow execution, not across future runs.
+
+Operations
+----------
+- Gemini calls are grouped and run sequentially with a configurable wait and retry settings to reduce rate-limit failures.
+- If no listings are returned, the workflow emits a header-only CSV with a run summary in the execution data.
+- CSV cells are quoted and leading spreadsheet formula characters are neutralized.
+- The CSV is attached to the n8n execution. Direct file writing requires a mounted host folder and a file-write node.
+- Resume matching and resume data are outside this workflow. Do not add resume contents to shared reports.
+
+Respect source terms and API quotas when using search portals and external APIs.
