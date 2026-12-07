@@ -43,6 +43,8 @@ The default preferences target data science, AI/ML, and data analytics internshi
 
 Adjust these controls in **Edit search preferences**:
 
+<div align="center">
+
 | Preference | Purpose |
 | --- | --- |
 | `domains`, `locations`, `workModes` | Focus the searches and filtering |
@@ -53,6 +55,9 @@ Adjust these controls in **Edit search preferences**:
 | `pagesPerGeminiCall`, `maxCharsPerPage` | Control extraction batch size and page text |
 | `secondsBetweenGeminiCalls` | Set the pause between Gemini batches |
 | `csvFileName` | Name the downloadable CSV |
+
+</div>
+
 
 ## Validate the workflow export
 requires Node.js 18 or newer.
